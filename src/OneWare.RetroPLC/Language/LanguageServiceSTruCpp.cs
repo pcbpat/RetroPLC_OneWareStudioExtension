@@ -7,7 +7,7 @@ using OneWare.RetroPLC.Helpers;
 
 namespace OneWare.RetroPLC.Language;
 
-public sealed class LanguageServiceSTruCpp(string workspace, IPaths paths, ILogger logger)
+public sealed class LanguageServiceSTruCpp(string workspace, IPaths paths, ISettingsService settings, ILogger logger)
     : LanguageServiceLsp(ServiceName, workspace)
 {
     internal const string ServiceName = "STruCpp";
@@ -47,14 +47,10 @@ public sealed class LanguageServiceSTruCpp(string workspace, IPaths paths, ILogg
         if (_node is null)
             return $"Install the OneWare NodeJS NativeTool under '{paths.NativeToolsDirectory}'.";
 
-        _strucppHome = Environment.GetEnvironmentVariable("STRUCPP_HOME")
-                       ?? Path.Combine(paths.NativeToolsDirectory, "STruCpp");
-        if (!Path.IsPathFullyQualified(_strucppHome) ||
-            !File.Exists(Path.Combine(_strucppHome, "package.json")) ||
-            !File.Exists(Path.Combine(_strucppHome, "node_modules", "strucpp", "package.json")) ||
-            !File.Exists(Path.Combine(_strucppHome, "node_modules", "strucpp", "dist", "browser-server.js")))
-            return $"Expected a provisioned STruCpp installation at '{_strucppHome}'. " +
-                   "For development, run 'pixi run setup-strucpp' and set STRUCPP_HOME to the absolute STruCpp directory.";
+        _strucppHome = STruCppLocator.Find(paths, settings, out var problem);
+        if (_strucppHome is null)
+            return $"{problem} Run 'pixi run setup-strucpp' and select the provisioned directory in " +
+                   "Settings → Languages → Structured Text, or install the STruCpp NativeTool when available.";
 
         var adapterDirectory = Path.Combine(
             Path.GetDirectoryName(typeof(LanguageServiceSTruCpp).Assembly.Location)!, "LanguageServer");

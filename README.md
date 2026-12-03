@@ -56,16 +56,29 @@ Open `OneWare.RetroPLC.slnx` and use the local run configuration:
 | Executable | Local OneWare Studio development build |
 | Arguments | `--modules "$PROJECT_DIR$/src/OneWare.RetroPLC/bin/Debug/net10.0"` |
 | Working directory | `$PROJECT_DIR$/src/OneWare.RetroPLC/bin/Debug/net10.0` |
-| Environment variables | `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0` and `STRUCPP_HOME=<absolute extension repository path>/STruCpp` |
+| Host environment | Keep `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0` if required by the local OneWare development build |
 | Before launch | Build extension project |
 
-Use an absolute module directory if entering the arguments outside Rider. Run `pixi run setup-strucpp` to provision the development compiler and language server independently of the firmware workspace.
+Use an absolute module directory if entering the arguments outside Rider. The globalization setting addresses a loader issue in the local OneWare development build. RetroPLC works as an independent extension through native OneWare APIs and requires no changes to upstream OneWare or its binaries.
+
+### Select the STruCpp installation
+
+1. Run `pixi run setup-strucpp` from the extension repository.
+2. Launch OneWare from Rider. Remove any `STRUCPP_HOME` and `NODE_EXECUTABLE` entries from this IDE launch configuration.
+3. In **Settings → Languages → Structured Text**, use the folder picker for **STruCpp installation directory** and select the repository's `STruCpp` directory. OneWare saves the selection across launches.
+4. Open an `.st` file. RetroPLC discovers NodeJS automatically under OneWare's `NativeTools/NodeJS`.
+
+The configured directory takes priority and must be absolute. It must contain `package.json`, `package-lock.json`, and the installed `node_modules/strucpp` package with its manifest, `dist/browser-server.js`, and `dist/node/index.js`. An invalid custom path is reported in Output. Clear the setting to discover `NativeTools/STruCpp` automatically. The future production NativeTool will provide this directory layout alongside the existing NodeJS NativeTool.
+
+A new activation reads the current setting. If a missing dependency blocked activation, configure it and reopen the document. Restart OneWare after changing the directory to switch all already-running workspace servers. RetroPLC does not subscribe to settings changes or restart active servers in the background.
+
+RetroPLC passes `NODE_EXECUTABLE` and `STRUCPP_HOME` only to its language-server child process. The standalone West and adapter commands above still use their explicit environment contract.
 
 ## Structured Text editing
 
 Open a standalone `.st` file to use Structured Text highlighting, block indentation on Enter, line comments, and OneWare's bracket matching. The grammar is embedded in the plugin assembly as an Avalonia resource. Build and publish outputs carry the launcher and adapter alongside the plugin.
 
-OneWare starts the STruCpp language server when the editor first needs it. The launcher runs on Linux and macOS, with integration verified on Linux. It uses the OneWare NodeJS NativeTool and the absolute `STRUCPP_HOME` override if supplied. The default STruCpp location is `STruCpp` under OneWare's NativeTools directory. If a dependency is missing, OneWare reports the problem in Output and keeps syntax highlighting available.
+OneWare starts the STruCpp language server when the editor first needs it. The launcher runs on Linux and macOS, with integration verified on Linux. If a dependency is missing, OneWare reports the problem in Output and keeps syntax highlighting available.
 
 STruCpp supplies completion, hover, and diagnostics through OneWare's language client. The stdio server also returned definition, references, symbols, signature help, formatting, and semantic tokens in protocol tests. Symbol rename is disabled in the editor because STruCpp 0.8.1 can replace a full variable declaration. The browser-worker server can resolve symbols across open documents in the same workspace. It does not scan unopened workspace files from disk.
 
