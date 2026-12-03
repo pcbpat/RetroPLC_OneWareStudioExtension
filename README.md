@@ -98,6 +98,12 @@ Open a standalone `.st` file to use Structured Text highlighting, block indentat
 
 OneWare starts the STruCpp language server when the editor first needs it. The launcher runs on Linux and macOS, with integration verified on Linux. If a dependency is missing, OneWare reports the problem in Output and keeps syntax highlighting available.
 
-STruCpp supplies completion, hover, and diagnostics through OneWare's language client. The stdio server also returned definition, references, symbols, signature help, formatting, and semantic tokens in protocol tests. Symbol rename is disabled in the editor because STruCpp 0.8.1 can replace a full variable declaration. The browser-worker server can resolve symbols across open documents in the same workspace. It does not scan unopened workspace files from disk.
+STruCpp supplies completion, hover, navigation and diagnostics through OneWare's native language client. Symbol rename remains disabled because STruCpp 0.8.1 can replace a full variable declaration.
+
+The STruCpp 0.8.1 browser server has no filesystem access. For a native PLC project, the adapter uses the workspace root sent by OneWare and the installed `strucpp/node` source-discovery API to register saved Structured Text sources under `ProjectFiles`, including unopened files. It excludes the top-level `Tests` tree from disk discovery. Explorer and editor tabs remain owned by OneWare.
+
+Each project has its own language-server workspace. Open editor text takes priority over disk, and closing an editor restores the saved version for cross-file analysis. The adapter reconciles disk changes in batches and refreshes diagnostics for open editors after source changes settle. Problems shows diagnostics for open editors. The standalone West compiler can report errors throughout the project, including files whose editors are closed.
+
+Standalone editors retain open-document behavior. The official npm distribution, existing NativeTools and native launch settings remain in use. No VSIX or manual dependency environment configuration is needed in OneWare.
 
 Native PLC project management and Structured Text editing are implemented. The standalone firmware build backend is available through West. IDE firmware actions, device communication and online monitoring are planned. The saved device settings are metadata for future integration.

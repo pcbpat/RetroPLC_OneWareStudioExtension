@@ -25,6 +25,10 @@
                  Link="LanguageServer/language-server.mjs"
                  CopyToOutputDirectory="PreserveNewest"
                  CopyToPublishDirectory="PreserveNewest" />
+        <Content Include="../../LanguageServer/workspace-sync.mjs"
+                 Link="LanguageServer/workspace-sync.mjs"
+                 CopyToOutputDirectory="PreserveNewest"
+                 CopyToPublishDirectory="PreserveNewest" />
         <Content Include="../../LanguageServer/launch-language-server.sh"
                  Link="LanguageServer/launch-language-server.sh"
                  CopyToOutputDirectory="PreserveNewest"
