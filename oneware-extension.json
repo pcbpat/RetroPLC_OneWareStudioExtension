@@ -1,28 +1,28 @@
 {
-  "category": "Tools",
+  "category": "Toolchains",
   "type": "Plugin",
-  "name": "OneWare.RetroPLC Extension",
+  "name": "RetroPLC",
   "id": "OneWare.RetroPLC",
-  "description": "OneWare.RetroPLC for OneWare",
+  "description": "IEC 61131-3 PLC development environment based on STruCpp and Zephyr.",
   "license": "MIT",
-  "iconUrl": "https://raw.githubusercontent.com/pcbpat/OneWare.RetroPLC/main/Icon.png",
+  "iconUrl": "https://raw.githubusercontent.com/pcbpat/RetroPLC_OneWareStudioExtension/main/Icon.png",
   "tabs": [
     {
       "title": "Readme",
-      "contentUrl": "https://raw.githubusercontent.com/pcbpat/OneWare.RetroPLC/main/Extension.md"
+      "contentUrl": "https://raw.githubusercontent.com/pcbpat/RetroPLC_OneWareStudioExtension/main/Extension.md"
     },
     {
       "title": "License",
-      "contentUrl": "https://raw.githubusercontent.com/pcbpat/OneWare.RetroPLC/main/License.md"
+      "contentUrl": "https://raw.githubusercontent.com/pcbpat/RetroPLC_OneWareStudioExtension/main/License.md"
     }
   ],
   "links": [
     {
       "name": "Github",
-      "url": "https://github.com/pcbpat/OneWare.RetroPLC"
+      "url": "https://github.com/pcbpat/RetroPLC_OneWareStudioExtension"
     }
   ],
-  "sourceUrl": "https://github.com/pcbpat/OneWare.RetroPLC/releases/download",
+  "sourceUrl": "https://github.com/pcbpat/RetroPLC_OneWareStudioExtension/releases/download",
   "versions": [
     {
       "version": "0.1",

@@ -18,6 +18,13 @@
         <PackageReference Include="OneWare.Essentials" Version="1.0.0" Private="false" ExcludeAssets="runtime;Native" />
     </ItemGroup>
 
+    <ItemGroup>
+        <Content Include="../../LanguageServer/language-server.mjs"
+                 Link="LanguageServer/language-server.mjs"
+                 CopyToOutputDirectory="PreserveNewest"
+                 CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
     <Target Name="GenerateCompatibilityFile" AfterTargets="Build">
         <ItemGroup>
             <FilteredDependencies Include="@(PackageReference)" Condition="'%(Private)' == 'false'"/>
