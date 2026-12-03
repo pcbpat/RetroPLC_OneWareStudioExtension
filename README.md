@@ -21,6 +21,34 @@ The firmware provisioning workspace targets Linux x86-64. Use Git, Pixi, the .NE
 5. Build the solution in Rider or run `dotnet build OneWare.RetroPLC.slnx`.
 6. Launch OneWare with the locally built module using the Rider settings below.
 
+## PLC projects
+
+Use **File → New → PLC Project** or the Welcome screen to create a Structured Text PLC Project. Choose a name and an existing destination directory. **Create new Folder** adds a named directory under the selected location. OneWare opens `Main.st` and makes the created project active. Use **File → Open → PLC Project** to reopen a `.plcproj` file.
+
+The `.plcproj` file uses native OneWare JSON project properties. In Project Explorer, the root menu offers **Save**, **Reload**, **Project Settings**, and **Edit** for the project file. The physical `ProjectFiles` folder contains:
+
+```text
+ProjectFiles/
+├── DataTypes/
+│   ├── Aliases and Subranges/
+│   ├── Arrays/
+│   ├── Enumerations/
+│   └── Structures/
+├── POUs/
+│   ├── Function Blocks/
+│   ├── Functions/
+│   └── Programs/Main.st
+├── Interfaces/
+├── Configurations/Configuration1.st
+└── Tests/
+```
+
+Project Settings stores the hardware target and device connection metadata. The starter selects Arduino Opta M7, serial transport, 115200 baud, UDP port 1337, and a 10000 ms timeout. The serial port and UDP host can remain blank. Arduino Opta is the only supported target. The firmware backend currently fixes its build target independently of the project setting.
+
+OneWare excludes `Build` and `.git` from the generated project's Explorer tree. The standalone West backend scans `ProjectFiles` recursively and omits the top-level `Tests` subtree. It creates `Build/Generated` and `Build/Zephyr` when needed. The native project metadata has no effect on that scan.
+
+The project system uses the host's OneWare.Essentials, OneWare.ProjectSystem and OneWare.Settings assemblies. Build references use the published 1.0.47 SDK packages.
+
 ## BuildEnvironment and language-server commands
 
 Pass both absolute external tool paths to each West invocation. `STRUCPP_HOME` is the directory containing the npm manifests and `node_modules`.
@@ -72,4 +100,4 @@ OneWare starts the STruCpp language server when the editor first needs it. The l
 
 STruCpp supplies completion, hover, and diagnostics through OneWare's language client. The stdio server also returned definition, references, symbols, signature help, formatting, and semantic tokens in protocol tests. Symbol rename is disabled in the editor because STruCpp 0.8.1 can replace a full variable declaration. The browser-worker server can resolve symbols across open documents in the same workspace. It does not scan unopened workspace files from disk.
 
-PLC project creation and settings, build and deployment actions, and online monitoring are planned.
+Native PLC project management and Structured Text editing are implemented. The standalone firmware build backend is available through West. IDE firmware actions, device communication and online monitoring are planned. The saved device settings are metadata for future integration.

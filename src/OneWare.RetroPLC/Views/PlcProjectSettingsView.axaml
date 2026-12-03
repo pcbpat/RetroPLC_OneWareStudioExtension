@@ -1,0 +1,27 @@
+<ui:FlexibleWindow xmlns="https://github.com/avaloniaui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:ui="clr-namespace:OneWare.Essentials.Controls;assembly=OneWare.Essentials"
+                   xmlns:vm="clr-namespace:OneWare.RetroPLC.ViewModels"
+                   x:Class="OneWare.RetroPLC.Views.PlcProjectSettingsView"
+                   x:DataType="vm:PlcProjectSettingsViewModel"
+                   x:Name="SettingsWindow"
+                   Title="{Binding Title}"
+                   WindowStartupLocation="CenterOwner"
+                   PrefWidth="600" PrefHeight="450" Padding="4"
+                   CustomIcon="{DynamicResource Material.SettingsOutline}"
+                   Icon="avares://OneWare.Core/Assets/Images/Icons/Settings_White.png">
+    <Grid ColumnDefinitions="160,Auto,*">
+        <ListBox ItemsSource="{Binding SettingCategories}" SelectedItem="{Binding SelectedCategory}"
+                 Classes="list" BorderThickness="0" />
+        <Border Grid.Column="1" Classes="divider vertical" />
+        <DockPanel Grid.Column="2">
+            <StackPanel DockPanel.Dock="Bottom" Classes="WindowButtons" HorizontalAlignment="Right" Margin="8">
+                <Button Content="Save and Close" Classes="primary" Command="{Binding SaveAndCloseAsync}"
+                        CommandParameter="{Binding #SettingsWindow}" />
+            </StackPanel>
+            <ScrollViewer>
+                <ContentControl Content="{Binding SettingsCollection}" Padding="4" />
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</ui:FlexibleWindow>

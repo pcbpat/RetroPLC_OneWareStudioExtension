@@ -1,6 +1,8 @@
 # RetroPLC
 
-RetroPLC provides IEC 61131-3 Structured Text editing in OneWare Studio. STruCpp supplies the language server and compiler. The firmware toolchain uses West and Zephyr to build the RetroPLC Runtime for the Arduino Opta M7. PLC project management, IDE firmware actions, and MCUmgr/SMP deployment and monitoring are planned.
+RetroPLC provides IEC 61131-3 Structured Text editing in OneWare Studio. STruCpp supplies the language server and compiler. The firmware toolchain uses West and Zephyr to build the RetroPLC Runtime for the Arduino Opta M7. Create and open native `.plcproj` projects from OneWare's File menu or Welcome screen. New projects include a Structured Text starter program and task configuration under the physical `ProjectFiles` folder. Project Settings persists the Arduino Opta target and serial or UDP connection details.
+
+Structured Text editing and native project management are available now. Firmware builds run through the standalone West backend. IDE firmware actions, device connections, and online monitoring are planned.
 
 Register the package manifests with OneWare, then install NodeJS and STruCpp through Extension Manager. RetroPLC discovers both installed NativeTools automatically. [NodeJS package source](https://raw.githubusercontent.com/pcbpat/OneWare.NodeJS/main/nodejs.json), [STruCpp package source](https://raw.githubusercontent.com/pcbpat/OneWare.STruCpp/main/strucpp.json)
 

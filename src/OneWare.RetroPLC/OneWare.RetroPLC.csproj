@@ -15,7 +15,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="OneWare.Essentials" Version="1.0.0" Private="false" ExcludeAssets="runtime;Native" />
+        <PackageReference Include="OneWare.Essentials" Version="1.0.47" Private="false" ExcludeAssets="runtime;Native" />
+        <PackageReference Include="OneWare.ProjectSystem" Version="1.0.47" Private="false" ExcludeAssets="runtime;Native" />
+        <PackageReference Include="OneWare.Settings" Version="1.0.47" Private="false" ExcludeAssets="runtime;Native" />
     </ItemGroup>
 
     <ItemGroup>
