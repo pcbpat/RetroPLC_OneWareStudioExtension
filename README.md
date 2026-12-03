@@ -54,12 +54,19 @@ Open `OneWare.RetroPLC.slnx` and use the local run configuration:
 | --- | --- |
 | Configuration type | .NET Executable |
 | Executable | Local OneWare Studio development build |
-| Arguments | `--modules .` |
-| Working directory | `src/OneWare.RetroPLC/bin/Debug/net10.0` |
+| Arguments | `--modules "$PROJECT_DIR$/src/OneWare.RetroPLC/bin/Debug/net10.0"` |
+| Working directory | `$PROJECT_DIR$/src/OneWare.RetroPLC/bin/Debug/net10.0` |
+| Environment variables | `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=0` and `STRUCPP_HOME=<absolute extension repository path>/STruCpp` |
 | Before launch | Build extension project |
 
-The extension's build produces the plugin DLL, `compatibility.txt`, and the linked `LanguageServer/language-server.mjs` adapter. Publish output also includes the adapter. STruCpp, Node.js, and the firmware workspace are provisioned separately.
+Use an absolute module directory if entering the arguments outside Rider. Run `pixi run setup-strucpp` to provision the development compiler and language server independently of the firmware workspace.
 
-## Implementation status
+## Structured Text editing
 
-Phase 1 provides the native module entry point, Node locator, shared compiler provisioning, and standalone language-server adapter. PLC project creation and settings, IDE language registration, editor integration, build and deployment actions, and online monitoring are planned.
+Open a standalone `.st` file to use Structured Text highlighting, block indentation on Enter, line comments, and OneWare's bracket matching. The grammar is embedded in the plugin assembly as an Avalonia resource. Build and publish outputs carry the launcher and adapter alongside the plugin.
+
+OneWare starts the STruCpp language server when the editor first needs it. The launcher runs on Linux and macOS, with integration verified on Linux. It uses the OneWare NodeJS NativeTool and the absolute `STRUCPP_HOME` override if supplied. The default STruCpp location is `STruCpp` under OneWare's NativeTools directory. If a dependency is missing, OneWare reports the problem in Output and keeps syntax highlighting available.
+
+STruCpp supplies completion, hover, and diagnostics through OneWare's language client. The stdio server also returned definition, references, symbols, signature help, formatting, and semantic tokens in protocol tests. Symbol rename is disabled in the editor because STruCpp 0.8.1 can replace a full variable declaration. The browser-worker server can resolve symbols across open documents in the same workspace. It does not scan unopened workspace files from disk.
+
+PLC project creation and settings, build and deployment actions, and online monitoring are planned.

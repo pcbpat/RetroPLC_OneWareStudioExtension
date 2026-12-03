@@ -23,6 +23,10 @@
                  Link="LanguageServer/language-server.mjs"
                  CopyToOutputDirectory="PreserveNewest"
                  CopyToPublishDirectory="PreserveNewest" />
+        <Content Include="../../LanguageServer/launch-language-server.sh"
+                 Link="LanguageServer/launch-language-server.sh"
+                 CopyToOutputDirectory="PreserveNewest"
+                 CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
     <Target Name="GenerateCompatibilityFile" AfterTargets="Build">
@@ -34,6 +38,14 @@
                 File="$(OutDir)compatibility.txt"
                 Lines="@(FilteredDependencies->'%(Identity) : %(Version)')"
                 Overwrite="true"/>
+    </Target>
+
+    <Target Name="IncludeCompatibilityFileInPublish" AfterTargets="ComputeFilesToPublish">
+        <ItemGroup>
+            <ResolvedFileToPublish Include="$(OutDir)compatibility.txt"
+                                   RelativePath="compatibility.txt"
+                                   CopyToPublishDirectory="PreserveNewest" />
+        </ItemGroup>
     </Target>
 
 </Project>

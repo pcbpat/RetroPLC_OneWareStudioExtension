@@ -1,0 +1,70 @@
+{
+  "name": "Structured Text",
+  "scopeName": "source.structured-text",
+  "fileTypes": ["st"],
+  "patterns": [
+    { "name": "comment.line.double-slash.st", "match": "//.*$" },
+    { "include": "#block-comment" },
+    {
+      "name": "string.quoted.single.st",
+      "begin": "'",
+      "end": "'",
+      "applyEndPatternLast": true,
+      "patterns": [{ "name": "constant.character.escape.st", "match": "(?i:\\$(?:[$'LNPRT]|[0-9a-f]{2})|'')" }]
+    },
+    {
+      "name": "string.quoted.double.st",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [{ "name": "constant.character.escape.st", "match": "(?i:\\$(?:[$\"LNPRT]|[0-9a-f]{4}))" }]
+    },
+    {
+      "name": "constant.numeric.time.st",
+      "match": "(?i:\\b(?:TIME|LTIME|T|LT)#[+-]?(?:\\d[\\d_]*(?:\\.\\d+)?(?:ms|us|ns|d|h|m|s)_?)+\\b)"
+    },
+    {
+      "name": "constant.numeric.date.st",
+      "match": "(?i:\\b(?:DATE_AND_TIME|LDATE_AND_TIME|DT|LDT|DATE|LDATE|D|LD|TIME_OF_DAY|LTIME_OF_DAY|TOD|LTOD)#[0-9][0-9:.-]*)"
+    },
+    {
+      "name": "constant.language.boolean.st",
+      "match": "(?i:\\b(?:BOOL#)?(?:TRUE|FALSE)\\b)"
+    },
+    {
+      "name": "constant.numeric.st",
+      "match": "(?i:\\b(?:(?:BOOL|[DL]?WORD|BYTE|U?(?:S|D|L)?INT|L?REAL)#[+-]?)?(?:16#[0-9a-f_]+|8#[0-7_]+|2#[01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:e[+-]?\\d[\\d_]*)?)\\b)"
+    },
+    {
+      "name": "variable.language.address.st",
+      "match": "(?i:%[IQM][XBWDL]?(?:\\*|\\d+(?:\\.\\d+)*))"
+    },
+    {
+      "name": "keyword.declaration.st",
+      "match": "(?i:\\b(?:PROGRAM|FUNCTION|FUNCTION_BLOCK|CONFIGURATION|RESOURCE|TASK|TYPE|STRUCT|UNION|METHOD|CLASS|INTERFACE|ACTION|END_(?:PROGRAM|FUNCTION|FUNCTION_BLOCK|CONFIGURATION|RESOURCE|TYPE|STRUCT|UNION|METHOD|CLASS|INTERFACE|ACTION))\\b)"
+    },
+    {
+      "name": "storage.modifier.st",
+      "match": "(?i:\\b(?:VAR(?:_INPUT|_OUTPUT|_IN_OUT|_GLOBAL|_EXTERNAL|_TEMP|_ACCESS|_CONFIG|_STAT)?|END_VAR|CONSTANT|RETAIN|NON_RETAIN|PERSISTENT|AT|WITH|ON|OF)\\b)"
+    },
+    {
+      "name": "keyword.control.st",
+      "match": "(?i:\\b(?:IF|THEN|ELSIF|ELSE|END_IF|CASE|END_CASE|FOR|TO|BY|DO|END_FOR|WHILE|END_WHILE|REPEAT|UNTIL|END_REPEAT|RETURN|EXIT|CONTINUE)\\b)"
+    },
+    {
+      "name": "storage.type.st",
+      "match": "(?i:\\b(?:BOOL|BYTE|[DL]?WORD|U?(?:S|D|L)?INT|L?REAL|W?STRING|W?CHAR|L?TIME|L?DATE|L?TIME_OF_DAY|L?TOD|L?DATE_AND_TIME|L?DT|ARRAY|REF_TO|POINTER|VOID)\\b)"
+    },
+    {
+      "name": "keyword.operator.st",
+      "match": "(?i:\\b(?:AND|OR|XOR|NOT|MOD)\\b|\\bREF=|:=|=>|<>|<=|>=|\\*\\*|\\.\\.|[+*/=<>^&-])"
+    }
+  ],
+  "repository": {
+    "block-comment": {
+      "name": "comment.block.st",
+      "begin": "\\(\\*",
+      "end": "\\*\\)",
+      "patterns": [{ "include": "#block-comment" }]
+    }
+  }
+}
