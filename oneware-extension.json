@@ -1,0 +1,36 @@
+{
+  "category": "Tools",
+  "type": "Plugin",
+  "name": "OneWare.RetroPLC Extension",
+  "id": "OneWare.RetroPLC",
+  "description": "OneWare.RetroPLC for OneWare",
+  "license": "MIT",
+  "iconUrl": "https://raw.githubusercontent.com/pcbpat/OneWare.RetroPLC/main/Icon.png",
+  "tabs": [
+    {
+      "title": "Readme",
+      "contentUrl": "https://raw.githubusercontent.com/pcbpat/OneWare.RetroPLC/main/Extension.md"
+    },
+    {
+      "title": "License",
+      "contentUrl": "https://raw.githubusercontent.com/pcbpat/OneWare.RetroPLC/main/License.md"
+    }
+  ],
+  "links": [
+    {
+      "name": "Github",
+      "url": "https://github.com/pcbpat/OneWare.RetroPLC"
+    }
+  ],
+  "sourceUrl": "https://github.com/pcbpat/OneWare.RetroPLC/releases/download",
+  "versions": [
+    {
+      "version": "0.1",
+      "targets": [
+        {
+          "target": "all"
+        }
+      ]
+    }
+  ]
+}

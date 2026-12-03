@@ -1,0 +1,3 @@
+[submodule "BuildEnvironment"]
+	path = BuildEnvironment
+	url = https://github.com/pcbpat/RetroPLC_BuildEnvironment.git
