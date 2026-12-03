@@ -2,38 +2,33 @@
 
 RetroPLC lays the groundwork for developing IEC 61131-3 Structured Text PLC applications in OneWare Studio. The firmware backend targets the Arduino Opta M7 (`arduino_opta/stm32h747xx/m7`), the only supported hardware target.
 
-| Component | Role |
+| Component | Responsibility |
 | --- | --- |
-| RetroPLC extension (this repository) | Native OneWare module, shared STruCpp npm installation, and stdio language-server adapter |
+| RetroPLC_OneWareStudioExtension (this repository) | Native IDE integration and stdio language-server adapter |
+| OneWare.NodeJS | Shared JavaScript runtime distribution |
+| OneWare.STruCpp | Shared Structured Text compiler and language-server distribution |
 | [RetroPLC_BuildEnvironment](https://github.com/pcbpat/RetroPLC_BuildEnvironment) | Pinned Git submodule with West commands and a separate Pixi firmware toolchain |
-| [RetroPLC_Runtime](https://github.com/pcbpat/RetroPLC_Runtime) | Zephyr PLC runtime provisioned by West in BuildEnvironment |
-| [OneWare.NodeJS](https://github.com/pcbpat/OneWare.NodeJS) | Shared NodeJS NativeTool managed by OneWare Studio |
-
-STruCpp 0.8.1 supplies the compiler API used by West and the browser-worker language server bridged to LSP stdio by the extension adapter. Zephyr and West provide the runtime and firmware build. MCUmgr/SMP is the planned IDE transport for deployment and online monitoring.
+| [RetroPLC_Runtime](https://github.com/pcbpat/RetroPLC_Runtime) | Embedded Zephyr PLC runtime provisioned by West |
 
 ## Development setup
 
-The provisioning workspace targets Linux x86-64. Install Git, Pixi, the .NET 10 SDK, Rider, and a compatible local OneWare Studio development build. Install the NodeJS NativeTool using OneWare Studio before provisioning. The extension resolves Node through OneWare's `IPaths.NativeToolsDirectory`. The development task searches under `~/OneWareStudio/Packages/NativeTools/NodeJS` by default. Both searches assume one installed distribution. With multiple executable candidates, enumeration order is unspecified.
+The firmware provisioning workspace targets Linux x86-64. Use Git, Pixi, the .NET 10 SDK, Rider, and a compatible local OneWare Studio development build.
 
-From the repository root, run:
-
-```bash
-pixi run setup
-```
-
-This initializes the pinned BuildEnvironment submodule, runs its setup with its own Pixi manifest and lockfile, and provisions `STruCpp/node_modules` using the NativeTool's npm CLI and `npm ci --omit=dev`. To provision only STruCpp or use a custom OneWare NativeTools location:
-
-```bash
-NODE_EXECUTABLE="/absolute/path/to/Node Tools/bin/node" pixi run setup-strucpp
-```
+1. Register the NodeJS and STruCpp package manifests with OneWare so Extension Manager can discover the dependencies. [NodeJS package source](https://raw.githubusercontent.com/pcbpat/OneWare.NodeJS/main/nodejs.json), [STruCpp package source](https://raw.githubusercontent.com/pcbpat/OneWare.STruCpp/main/strucpp.json)
+2. Install NodeJS and then STruCpp through Extension Manager. RetroPLC declares NodeJS 22.0.0 or later and STruCpp 0.8.1 or later.
+3. Clone RetroPLC and initialize its pinned submodule with `git submodule update --init --recursive`.
+4. Run `pixi run setup` from the repository root when the firmware toolchain is needed. It delegates to BuildEnvironment's own Pixi workspace.
+5. Build the solution in Rider or run `dotnet build OneWare.RetroPLC.slnx`.
+6. Launch OneWare with the locally built module using the Rider settings below.
 
 ## BuildEnvironment and language-server commands
 
 Pass both absolute external tool paths to each West invocation. `STRUCPP_HOME` is the directory containing the npm manifests and `node_modules`.
 
 ```bash
-NODE_EXECUTABLE="/absolute/path/to/Node Tools/bin/node"
-STRUCPP_HOME="$PWD/STruCpp"
+NATIVE_TOOLS="/absolute/path/to/OneWare/Packages/NativeTools"
+NODE_EXECUTABLE="$(find "$NATIVE_TOOLS/NodeJS" -type f -name node -print -quit)"
+STRUCPP_HOME="$NATIVE_TOOLS/STruCpp"
 
 NODE_EXECUTABLE="$NODE_EXECUTABLE" STRUCPP_HOME="$STRUCPP_HOME" \
   pixi run --manifest-path BuildEnvironment/pixi.toml --locked west plc-transpile /path/to/PLCProject
@@ -61,18 +56,13 @@ Open `OneWare.RetroPLC.slnx` and use the local run configuration:
 
 Use an absolute module directory if entering the arguments outside Rider. The globalization setting addresses a loader issue in the local OneWare development build. RetroPLC works as an independent extension through native OneWare APIs and requires no changes to upstream OneWare or its binaries.
 
-### Select the STruCpp installation
+### NativeTool discovery
 
-1. Run `pixi run setup-strucpp` from the extension repository.
-2. Launch OneWare from Rider. Remove any `STRUCPP_HOME` and `NODE_EXECUTABLE` entries from this IDE launch configuration.
-3. In **Settings → Languages → Structured Text**, use the folder picker for **STruCpp installation directory** and select the repository's `STruCpp` directory. OneWare saves the selection across launches.
-4. Open an `.st` file. RetroPLC discovers NodeJS automatically under OneWare's `NativeTools/NodeJS`.
+RetroPLC discovers both tools under OneWare's NativeTools directory. NodeJS is resolved recursively under `NodeJS`. STruCpp defaults to `STruCpp` when the setting is empty. If you previously selected a repository-local copy, clear **Settings → Languages → Structured Text → STruCpp installation directory** to switch to the installed package.
 
-The configured directory takes priority and must be absolute. It must contain `package.json`, `package-lock.json`, and the installed `node_modules/strucpp` package with its manifest, `dist/browser-server.js`, and `dist/node/index.js`. An invalid custom path is reported in Output. Clear the setting to discover `NativeTools/STruCpp` automatically. The future production NativeTool will provide this directory layout alongside the existing NodeJS NativeTool.
+An optional absolute custom STruCpp directory takes priority. RetroPLC checks the npm manifests and both the compiler and language-server entry points. An invalid custom path shows an Output warning and blocks activation until corrected or cleared. Reopen the document after fixing a missing dependency. Restart Studio after changing the installation used by an active language server.
 
-A new activation reads the current setting. If a missing dependency blocked activation, configure it and reopen the document. Restart OneWare after changing the directory to switch all already-running workspace servers. RetroPLC does not subscribe to settings changes or restart active servers in the background.
-
-RetroPLC passes `NODE_EXECUTABLE` and `STRUCPP_HOME` only to its language-server child process. The standalone West and adapter commands above still use their explicit environment contract.
+RetroPLC supplies `NODE_EXECUTABLE` and `STRUCPP_HOME` to its language-server child process. The IDE launch needs neither variable. Standalone West and adapter commands use the explicit process environment shown above.
 
 ## Structured Text editing
 

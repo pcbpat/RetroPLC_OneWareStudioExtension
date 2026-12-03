@@ -1,7 +1,7 @@
 # RetroPLC
 
-RetroPLC is an IEC 61131-3 Structured Text development environment for OneWare Studio. The initial firmware target is the Arduino Opta M7. STruCpp provides the compiler and language server, and RetroPLC BuildEnvironment uses West and Zephyr to build firmware with the RetroPLC Runtime.
+RetroPLC provides IEC 61131-3 Structured Text editing in OneWare Studio. STruCpp supplies the language server and compiler. The firmware toolchain uses West and Zephyr to build the RetroPLC Runtime for the Arduino Opta M7. PLC project management, IDE firmware actions, and MCUmgr/SMP deployment and monitoring are planned.
 
-Phase 1 provides the native extension module, a NodeJS NativeTool locator, a shared STruCpp 0.8.1 installation, and a bundled LSP stdio adapter. PLC project management, language-service integration, firmware actions, and MCUmgr/SMP deployment and monitoring are planned.
+Register the package manifests with OneWare, then install NodeJS and STruCpp through Extension Manager. RetroPLC discovers both installed NativeTools automatically. [NodeJS package source](https://raw.githubusercontent.com/pcbpat/OneWare.NodeJS/main/nodejs.json), [STruCpp package source](https://raw.githubusercontent.com/pcbpat/OneWare.STruCpp/main/strucpp.json)
 
-For development, install the OneWare NodeJS NativeTool and use the root `pixi run setup` task to provision STruCpp and the pinned BuildEnvironment submodule. For Structured Text editing, select the provisioned `STruCpp` directory in **Settings → Languages → Structured Text** or leave the setting empty to use OneWare’s `NativeTools/STruCpp` directory. Standalone West commands use the absolute `NODE_EXECUTABLE` and `STRUCPP_HOME` paths. See the [repository README](https://github.com/pcbpat/RetroPLC_OneWareStudioExtension#readme) for prerequisites and the Rider build and debug configuration.
+For development, build the plugin in Rider or with .NET 10 and launch OneWare with the built module. Use `pixi run setup` when the firmware toolchain is needed. See the [repository README](https://github.com/pcbpat/RetroPLC_OneWareStudioExtension#readme) for Rider configuration and standalone West commands.

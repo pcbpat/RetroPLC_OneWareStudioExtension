@@ -14,29 +14,5 @@ depends-on = ["clone"]
 cwd = "BuildEnvironment"
 cmd = "env -u PIXI_PROJECT_ROOT -u CONDA_PREFIX -u PIXI_ENVIRONMENT_NAME pixi run --manifest-path pixi.toml --locked setup"
 
-[tasks.setup-strucpp]
-cwd = "STruCpp"
-cmd = """bash -c '
-set -eu
-node=${NODE_EXECUTABLE:-}
-if [[ -z "$node" ]]; then
-    root="$HOME/OneWareStudio/Packages/NativeTools/NodeJS"
-    if [[ -d "$root" ]]; then
-        node=$(find "$root" -name node -xtype f -executable -print -quit)
-    fi
-fi
-if [[ "$node" != /* || ! -f "$node" || ! -x "$node" ]]; then
-    echo "Set NODE_EXECUTABLE to an absolute path to the OneWare NodeJS executable." >&2
-    exit 1
-fi
-node_bin=$(dirname "$(realpath "$node")")
-npm_cli="$node_bin/npm"
-if [[ ! -f "$npm_cli" || ! -r "$npm_cli" ]]; then
-    echo "npm CLI is missing or unreadable at $npm_cli" >&2
-    exit 1
-fi
-PATH="$node_bin:$PATH" exec "$node" "$npm_cli" ci --omit=dev
-'"""
-
 [tasks.setup]
-depends-on = ["setup-buildenvironment", "setup-strucpp"]
+depends-on = ["setup-buildenvironment"]

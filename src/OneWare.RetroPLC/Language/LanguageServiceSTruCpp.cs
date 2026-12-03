@@ -45,12 +45,17 @@ public sealed class LanguageServiceSTruCpp(string workspace, IPaths paths, ISett
 
         _node = NodeLocator.Find(paths);
         if (_node is null)
-            return $"Install the OneWare NodeJS NativeTool under '{paths.NativeToolsDirectory}'.";
+        {
+            var nodeDirectory = Path.Combine(paths.NativeToolsDirectory, "NodeJS");
+            return Directory.Exists(nodeDirectory)
+                ? $"No NodeJS executable found under '{nodeDirectory}'. Reinstall NodeJS through OneWare's Extension Manager."
+                : $"NodeJS NativeTool directory '{nodeDirectory}' is missing or inaccessible. " +
+                  "Install NodeJS through OneWare's Extension Manager.";
+        }
 
         _strucppHome = STruCppLocator.Find(paths, settings, out var problem);
         if (_strucppHome is null)
-            return $"{problem} Run 'pixi run setup-strucpp' and select the provisioned directory in " +
-                   "Settings → Languages → Structured Text, or install the STruCpp NativeTool when available.";
+            return problem;
 
         var adapterDirectory = Path.Combine(
             Path.GetDirectoryName(typeof(LanguageServiceSTruCpp).Assembly.Location)!, "LanguageServer");

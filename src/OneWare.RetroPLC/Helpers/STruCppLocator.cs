@@ -22,9 +22,15 @@ internal static class STruCppLocator
         if (problem is null)
             return Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
 
-        problem = automatic
-            ? $"No valid STruCpp NativeTool installation at '{directory}'. {problem}"
-            : $"Invalid configured STruCpp installation at '{directory}'. {problem}";
+        if (!automatic)
+            problem = $"Invalid configured STruCpp installation at '{directory}'. {problem} " +
+                      "Correct or clear the installation directory in Settings → Languages → Structured Text.";
+        else if (Directory.Exists(directory))
+            problem = $"Incomplete STruCpp NativeTool installation at '{directory}'. {problem} " +
+                      "Reinstall STruCpp through OneWare's Extension Manager.";
+        else
+            problem = $"STruCpp NativeTool directory '{directory}' is missing or inaccessible. " +
+                      "Install STruCpp through OneWare's Extension Manager.";
         return null;
     }
 

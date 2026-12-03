@@ -26,6 +26,16 @@
   "versions": [
     {
       "version": "0.1",
+      "dependencies": [
+        {
+          "id": "NodeJS",
+          "minVersion": "22.0.0"
+        },
+        {
+          "id": "STruCpp",
+          "minVersion": "0.8.1"
+        }
+      ],
       "targets": [
         {
           "target": "all"
