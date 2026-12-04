@@ -4,9 +4,11 @@ RetroPLC lays the groundwork for developing IEC 61131-3 Structured Text PLC appl
 
 | Component | Responsibility |
 | --- | --- |
-| RetroPLC_OneWareStudioExtension (this repository) | Native IDE integration and stdio language-server adapter |
-| OneWare.NodeJS | Shared JavaScript runtime distribution |
-| OneWare.STruCpp | Shared Structured Text compiler and language-server distribution |
+| OneWare Studio | Unmodified IDE host |
+| OneWare.NodeJS | Shared Node.js runtime |
+| OneWare.STruCpp | Native language server and Structured Text compiler |
+| OneWare.StructuredText | Structured Text editor and LSP integration |
+| RetroPLC | Native PLC projects and engineering functionality |
 | [RetroPLC_BuildEnvironment](https://github.com/pcbpat/RetroPLC_BuildEnvironment) | Pinned Git submodule with West commands and a separate Pixi firmware toolchain |
 | [RetroPLC_Runtime](https://github.com/pcbpat/RetroPLC_Runtime) | Embedded Zephyr PLC runtime provisioned by West |
 
@@ -14,8 +16,8 @@ RetroPLC lays the groundwork for developing IEC 61131-3 Structured Text PLC appl
 
 The firmware provisioning workspace targets Linux x86-64. Use Git, Pixi, the .NET 10 SDK, Rider, and a compatible local OneWare Studio development build.
 
-1. Register the NodeJS and STruCpp package manifests with OneWare so Extension Manager can discover the dependencies. [NodeJS package source](https://raw.githubusercontent.com/pcbpat/OneWare.NodeJS/main/nodejs.json), [STruCpp package source](https://raw.githubusercontent.com/pcbpat/OneWare.STruCpp/main/strucpp.json)
-2. Install NodeJS and then STruCpp through Extension Manager. RetroPLC declares NodeJS 22.0.0 or later and STruCpp 0.8.1 or later.
+1. Register all three shared package manifests in Extension Manager. [NodeJS](https://raw.githubusercontent.com/pcbpat/OneWare.NodeJS/main/oneware-extension.json), [STruCpp](https://raw.githubusercontent.com/pcbpat/OneWare.STruCpp/main/oneware-extension.json), [StructuredText](https://raw.githubusercontent.com/pcbpat/OneWare.StructuredText/main/oneware-extension.json)
+2. Install OneWare.StructuredText and its dependencies through Extension Manager. RetroPLC requires OneWare.StructuredText 0.1.0, NodeJS 22.0.0, and STruCpp 0.8.1.1 or later.
 3. Clone RetroPLC and initialize its pinned submodule with `git submodule update --init --recursive`.
 4. Run `pixi run setup` from the repository root when the firmware toolchain is needed. It delegates to BuildEnvironment's own Pixi workspace.
 5. Build the solution in Rider or run `dotnet build OneWare.RetroPLC.slnx`.
@@ -49,7 +51,7 @@ OneWare excludes `Build` and `.git` from the generated project's Explorer tree. 
 
 The project system uses the host's OneWare.Essentials, OneWare.ProjectSystem and OneWare.Settings assemblies. Build references use the published 1.0.47 SDK packages.
 
-## BuildEnvironment and language-server commands
+## Standalone BuildEnvironment commands
 
 Pass both absolute external tool paths to each West invocation. `STRUCPP_HOME` is the directory containing the npm manifests and `node_modules`.
 
@@ -63,11 +65,9 @@ NODE_EXECUTABLE="$NODE_EXECUTABLE" STRUCPP_HOME="$STRUCPP_HOME" \
 
 NODE_EXECUTABLE="$NODE_EXECUTABLE" STRUCPP_HOME="$STRUCPP_HOME" \
   pixi run --manifest-path BuildEnvironment/pixi.toml --locked west plc-build /path/to/PLCProject
-
-STRUCPP_HOME="$STRUCPP_HOME" "$NODE_EXECUTABLE" LanguageServer/language-server.mjs
 ```
 
-Use a PLC project path without spaces for firmware compilation. The bundled adapter can also be launched from the extension output directory with the same environment setting.
+Use a PLC project path without spaces for firmware compilation.
 
 ## Rider development
 
@@ -84,26 +84,14 @@ Open `OneWare.RetroPLC.slnx` and use the local run configuration:
 
 Use an absolute module directory if entering the arguments outside Rider. The globalization setting addresses a loader issue in the local OneWare development build. RetroPLC works as an independent extension through native OneWare APIs and requires no changes to upstream OneWare or its binaries.
 
-### NativeTool discovery
-
-RetroPLC discovers both tools under OneWare's NativeTools directory. NodeJS is resolved recursively under `NodeJS`. STruCpp defaults to `STruCpp` when the setting is empty. If you previously selected a repository-local copy, clear **Settings → Languages → Structured Text → STruCpp installation directory** to switch to the installed package.
-
-An optional absolute custom STruCpp directory takes priority. RetroPLC checks the npm manifests and both the compiler and language-server entry points. An invalid custom path shows an Output warning and blocks activation until corrected or cleared. Reopen the document after fixing a missing dependency. Restart Studio after changing the installation used by an active language server.
-
-RetroPLC supplies `NODE_EXECUTABLE` and `STRUCPP_HOME` to its language-server child process. The IDE launch needs neither variable. Standalone West and adapter commands use the explicit process environment shown above.
+For local development, load RetroPLC with `--modules` and let Studio load the installed StructuredText plugin. The RetroPLC package source is optional when using a local build. Its remote compatibility metadata becomes available when a release is published.
 
 ## Structured Text editing
 
-Open a standalone `.st` file to use Structured Text highlighting, block indentation on Enter, line comments, and OneWare's bracket matching. The grammar is embedded in the plugin assembly as an Avalonia resource. Build and publish outputs carry the launcher and adapter alongside the plugin.
+OneWare.StructuredText provides highlighting, indentation, folding, line comments, completion, hover, diagnostics, and navigation through the native STruCpp language server. Symbol rename is currently disabled by OneWare.StructuredText because of the upstream declaration-range issue.
 
-OneWare starts the STruCpp language server when the editor first needs it. The launcher runs on Linux and macOS, with integration verified on Linux. If a dependency is missing, OneWare reports the problem in Output and keeps syntax highlighting available.
+The native server resolves unopened workspace sources. With the tested versions, it also discovered ordinary Structured Text sources in `Tests` and nested PLC projects. The editor's source scope can therefore differ from the standalone West build's. Dependent diagnostics did not refresh automatically during the tested Studio disk changes. Explicit watched-file notifications refreshed them in a direct protocol test.
 
-STruCpp supplies completion, hover, navigation and diagnostics through OneWare's native language client. Symbol rename remains disabled because STruCpp 0.8.1 can replace a full variable declaration.
+RetroPLC keeps compiler-only locators for the installed NodeJS and STruCpp NativeTools for future build actions. The IDE launch needs no compiler environment variables. Set the tool paths explicitly only when invoking standalone West.
 
-The STruCpp 0.8.1 browser server has no filesystem access. For a native PLC project, the adapter uses the workspace root sent by OneWare and the installed `strucpp/node` source-discovery API to register saved Structured Text sources under `ProjectFiles`, including unopened files. It excludes the top-level `Tests` tree from disk discovery. Explorer and editor tabs remain owned by OneWare.
-
-Each project has its own language-server workspace. Open editor text takes priority over disk, and closing an editor restores the saved version for cross-file analysis. The adapter reconciles disk changes in batches and refreshes diagnostics for open editors after source changes settle. Problems shows diagnostics for open editors. The standalone West compiler can report errors throughout the project, including files whose editors are closed.
-
-Standalone editors retain open-document behavior. The official npm distribution, existing NativeTools and native launch settings remain in use. No VSIX or manual dependency environment configuration is needed in OneWare.
-
-Native PLC project management and Structured Text editing are implemented. The standalone firmware build backend is available through West. IDE firmware actions, device communication and online monitoring are planned. The saved device settings are metadata for future integration.
+Native PLC project management and Structured Text editing are available. The standalone firmware build backend runs through West. IDE firmware actions, device communication, and online monitoring are planned. Device settings are persistent metadata for that future integration.

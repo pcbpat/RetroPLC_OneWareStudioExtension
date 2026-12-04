@@ -28,12 +28,16 @@
       "version": "0.1",
       "dependencies": [
         {
+          "id": "OneWare.StructuredText",
+          "minVersion": "0.1.0"
+        },
+        {
           "id": "NodeJS",
           "minVersion": "22.0.0"
         },
         {
           "id": "STruCpp",
-          "minVersion": "0.8.1"
+          "minVersion": "0.8.1.1"
         }
       ],
       "targets": [

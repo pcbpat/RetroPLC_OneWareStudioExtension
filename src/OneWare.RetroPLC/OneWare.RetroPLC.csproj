@@ -20,21 +20,6 @@
         <PackageReference Include="OneWare.Settings" Version="1.0.47" Private="false" ExcludeAssets="runtime;Native" />
     </ItemGroup>
 
-    <ItemGroup>
-        <Content Include="../../LanguageServer/language-server.mjs"
-                 Link="LanguageServer/language-server.mjs"
-                 CopyToOutputDirectory="PreserveNewest"
-                 CopyToPublishDirectory="PreserveNewest" />
-        <Content Include="../../LanguageServer/workspace-sync.mjs"
-                 Link="LanguageServer/workspace-sync.mjs"
-                 CopyToOutputDirectory="PreserveNewest"
-                 CopyToPublishDirectory="PreserveNewest" />
-        <Content Include="../../LanguageServer/launch-language-server.sh"
-                 Link="LanguageServer/launch-language-server.sh"
-                 CopyToOutputDirectory="PreserveNewest"
-                 CopyToPublishDirectory="PreserveNewest" />
-    </ItemGroup>
-
     <Target Name="GenerateCompatibilityFile" AfterTargets="Build">
         <ItemGroup>
             <FilteredDependencies Include="@(PackageReference)" Condition="'%(Private)' == 'false'"/>
